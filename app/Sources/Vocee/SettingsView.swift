@@ -29,7 +29,7 @@ struct SettingsView: View {
       }
 
       VStack(alignment: .leading, spacing: 4) {
-        Text("Whisper model")
+        Text("Vocee model")
         Picker("", selection: $settings.whisperModel) {
           ForEach(WhisperModel.allCases, id: \.self) { model in
             Text(model.displayName).tag(model)
