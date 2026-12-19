@@ -7,6 +7,9 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import JSONResponse, PlainTextResponse
 
 DEFAULT_MODEL = "mlx-community/whisper-large-v3-turbo"
+DEFAULT_LANGUAGE = "en"
+# Sent by clients to let whisper detect the language itself.
+AUTO_LANGUAGE = "auto"
 
 app = FastAPI(title="whisper-openai-compat")
 
@@ -26,8 +29,9 @@ async def transcribe(
         tmp.write(await file.read())
         tmp.flush()
 
+        language = (language or "").strip().lower() or DEFAULT_LANGUAGE
         kwargs = {"path_or_hf_repo": model, "temperature": temperature}
-        if language:
+        if language != AUTO_LANGUAGE:
             kwargs["language"] = language
         if prompt:
             kwargs["initial_prompt"] = prompt

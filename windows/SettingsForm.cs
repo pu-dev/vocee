@@ -5,6 +5,7 @@ sealed class SettingsForm : Form
     readonly AppSettings settings;
     readonly TextBox urlBox = new() { Width = 240 };
     readonly ComboBox modelBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 240 };
+    readonly ComboBox languageBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 240 };
     readonly TextBox hotkeyBox = new() { ReadOnly = true, Width = 240, Cursor = Cursors.Hand };
     readonly NumericUpDown barScaleBox = new() { Minimum = 0.5m, Maximum = 3m, Increment = 0.1m, DecimalPlaces = 1, Width = 70 };
     readonly CheckBox pasteBox = new() { Text = "Paste into the active window after transcribing", AutoSize = true };
@@ -36,6 +37,7 @@ sealed class SettingsForm : Form
         AddRow(layout, "Whisper server", urlRow);
         AddRow(layout, "", statusLabel);
         AddRow(layout, "Whisper model", modelBox);
+        AddRow(layout, "Language", languageBox);
         AddRow(layout, "Hotkey", hotkeyBox);
         AddRow(layout, "", new Label { Text = "Click the box, then press the new key combination.", AutoSize = true, ForeColor = SystemColors.GrayText });
         AddRow(layout, "Waveform size", barScaleBox);
@@ -59,6 +61,8 @@ sealed class SettingsForm : Form
         urlBox.Text = settings.SttBaseUrl;
         modelBox.Items.AddRange(Enum.GetValues<WhisperModel>().Cast<object>().ToArray());
         modelBox.SelectedItem = settings.WhisperModel;
+        languageBox.Items.AddRange(Enum.GetValues<WhisperLanguage>().Cast<object>().ToArray());
+        languageBox.SelectedItem = settings.WhisperLanguage;
         if (!Hotkey.TryParse(settings.Hotkey, out hotkey)) hotkey = new Hotkey(HotkeyModifiers.Control, Keys.Space);
         hotkeyBox.Text = hotkey.ToString();
         hotkeyBox.KeyDown += OnHotkeyKeyDown;
@@ -117,6 +121,7 @@ sealed class SettingsForm : Form
 
         settings.SttBaseUrl = url;
         settings.WhisperModel = (WhisperModel)modelBox.SelectedItem!;
+        settings.WhisperLanguage = (WhisperLanguage)languageBox.SelectedItem!;
         settings.Hotkey = hotkey.ToString();
         settings.BarScale = (double)barScaleBox.Value;
         settings.PasteOnFinish = pasteBox.Checked;

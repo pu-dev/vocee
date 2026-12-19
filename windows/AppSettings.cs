@@ -14,6 +14,9 @@ sealed class AppSettings
 
     public WhisperModel WhisperModel { get; set; } = WhisperModel.Turbo;
 
+    /// <summary>Language of the speech, passed to whisper.</summary>
+    public WhisperLanguage WhisperLanguage { get; set; } = WhisperLanguage.English;
+
     /// <summary>After transcribing, send Ctrl+V to the active window.</summary>
     public bool PasteOnFinish { get; set; } = true;
 

@@ -16,5 +16,5 @@ step "Build"
 step "Install"
 ./dev/_install
 
-step "Start"
-./dev/_start
+#step "Start"
+#./dev/_start

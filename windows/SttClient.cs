@@ -22,23 +22,61 @@ static class WhisperModelExtensions
     };
 }
 
+/// <summary>
+/// Language of the speech, sent to the whisper server. Auto lets whisper
+/// detect it. The server assumes English when none is sent.
+/// </summary>
+enum WhisperLanguage
+{
+    Auto,
+    English,
+    Polish,
+    Bulgarian,
+    Romanian,
+    German,
+    Czech,
+    Slovak,
+    French,
+    Spanish,
+}
+
+static class WhisperLanguageExtensions
+{
+    /// <summary>ISO-639-1 code, as whisper expects, or "auto".</summary>
+    public static string Code(this WhisperLanguage language) => language switch
+    {
+        WhisperLanguage.Auto => "auto",
+        WhisperLanguage.English => "en",
+        WhisperLanguage.Polish => "pl",
+        WhisperLanguage.Bulgarian => "bg",
+        WhisperLanguage.Romanian => "ro",
+        WhisperLanguage.German => "de",
+        WhisperLanguage.Czech => "cs",
+        WhisperLanguage.Slovak => "sk",
+        WhisperLanguage.French => "fr",
+        WhisperLanguage.Spanish => "es",
+        _ => throw new ArgumentOutOfRangeException(nameof(language)),
+    };
+}
+
 sealed class SttException(string message) : Exception(message);
 
 /// <summary>Client for the whisper server's POST /api/stt (mlx-whisper/src/server.py).</summary>
-sealed class SttClient(string baseUrl, string model, string? apiKey)
+sealed class SttClient(string baseUrl, string model, string? apiKey, string language)
 {
     static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(5) };
 
     public string BaseUrl { get; } = baseUrl.TrimEnd('/');
 
     /// <summary>
-    /// STT_BASE_URL / STT_MODEL / STT_API_KEY environment variables win over
-    /// the settings, same as the Mac app.
+    /// STT_BASE_URL / STT_MODEL / STT_API_KEY / STT_LANGUAGE environment
+    /// variables win over the settings, same as the Mac app.
     /// </summary>
-    public static SttClient FromEnvironment(string baseUrl, WhisperModel model) => new(
+    public static SttClient FromEnvironment(string baseUrl, WhisperModel model, WhisperLanguage language) => new(
         Environment.GetEnvironmentVariable("STT_BASE_URL") ?? baseUrl,
         Environment.GetEnvironmentVariable("STT_MODEL") ?? model.RepoId(),
-        Environment.GetEnvironmentVariable("STT_API_KEY"));
+        Environment.GetEnvironmentVariable("STT_API_KEY"),
+        Environment.GetEnvironmentVariable("STT_LANGUAGE") ?? language.Code());
 
     public async Task<string> TranscribeAsync(byte[] wav, CancellationToken ct = default)
     {
@@ -47,6 +85,7 @@ sealed class SttClient(string baseUrl, string model, string? apiKey)
         file.Headers.ContentType = new MediaTypeHeaderValue("audio/wav");
         form.Add(file, "file", "recording.wav");
         form.Add(new StringContent(model), "model");
+        form.Add(new StringContent(language), "language");
 
         using var request = new HttpRequestMessage(HttpMethod.Post, $"{BaseUrl}/api/stt") { Content = form };
         if (!string.IsNullOrEmpty(apiKey))

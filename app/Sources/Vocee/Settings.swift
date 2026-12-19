@@ -10,6 +10,7 @@ final class Settings: ObservableObject {
     static let pasteOnFinish = "pasteOnFinish"
     static let sttBaseUrl = "sttBaseUrl"
     static let whisperModel = "whisperModel"
+    static let whisperLanguage = "whisperLanguage"
   }
 
   /// Multiplier applied to each waveform bar's height. 1.0 is the default look.
@@ -32,6 +33,11 @@ final class Settings: ObservableObject {
     didSet { UserDefaults.standard.set(whisperModel.rawValue, forKey: Keys.whisperModel) }
   }
 
+  /// Language of the speech, passed to whisper.
+  @Published var whisperLanguage: WhisperLanguage {
+    didSet { UserDefaults.standard.set(whisperLanguage.rawValue, forKey: Keys.whisperLanguage) }
+  }
+
   private init() {
     let defaults = UserDefaults.standard
     let storedScale = defaults.object(forKey: Keys.barScale) as? Double
@@ -41,5 +47,7 @@ final class Settings: ObservableObject {
     self.sttBaseUrl = defaults.string(forKey: Keys.sttBaseUrl) ?? defaultSttBaseUrl
     let storedModel = defaults.string(forKey: Keys.whisperModel).flatMap(WhisperModel.init(rawValue:))
     self.whisperModel = storedModel ?? .turbo
+    let storedLanguage = defaults.string(forKey: Keys.whisperLanguage).flatMap(WhisperLanguage.init(rawValue:))
+    self.whisperLanguage = storedLanguage ?? .english
   }
 }

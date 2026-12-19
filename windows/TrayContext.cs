@@ -110,7 +110,7 @@ sealed class TrayContext : ApplicationContext
             var wav = AudioRecorder.EncodeWav(pcm);
             Log.Write($"stopAndTranscribe pcm={pcm.Length} bytes wav={wav.Length} bytes");
 
-            var client = SttClient.FromEnvironment(settings.SttBaseUrl, settings.WhisperModel);
+            var client = SttClient.FromEnvironment(settings.SttBaseUrl, settings.WhisperModel, settings.WhisperLanguage);
             var text = await client.TranscribeAsync(wav);
             Log.Write($"transcribe succeeded, text length={text.Length} pasteOnFinish={settings.PasteOnFinish}");
 

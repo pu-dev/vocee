@@ -39,6 +39,17 @@ struct SettingsView: View {
         .pickerStyle(.segmented)
       }
 
+      VStack(alignment: .leading, spacing: 4) {
+        Text("Language")
+        Picker("", selection: $settings.whisperLanguage) {
+          ForEach(WhisperLanguage.allCases, id: \.self) { language in
+            Text(language.displayName).tag(language)
+          }
+        }
+        .labelsHidden()
+        .pickerStyle(.menu)
+      }
+
       HStack {
         Spacer()
         Button("Done") {

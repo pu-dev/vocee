@@ -28,9 +28,54 @@ func pasteToActiveWindow() {
   keyUp?.post(tap: .cghidEventTap)
 }
 
-let shouldPaste = CommandLine.arguments.dropFirst().contains { $0 == "-p" || $0 == "--paste" }
+func printUsage() {
+  let languages = WhisperLanguage.allCases.map { "\($0.code) (\($0.displayName))" }.joined(separator: ", ")
+  print("""
+    Usage: vocee-cli [-p|--paste] [-l|--language <code>]
 
-let sttClient = SttClient.fromEnvironment()
+      -p, --paste            paste the text into the active window when done
+      -l, --language <code>  language of the speech (default: en)
+                             \(languages)
+    """)
+}
+
+/// Accepts a language code ("pl", "auto") or name ("Polish"), case-insensitive.
+func parseLanguage(_ value: String) -> WhisperLanguage? {
+  let needle = value.lowercased()
+  return WhisperLanguage.allCases.first { $0.code == needle || $0.displayName.lowercased() == needle }
+}
+
+var shouldPaste = false
+var language = WhisperLanguage.english
+
+var args = CommandLine.arguments.dropFirst().makeIterator()
+while let arg = args.next() {
+  switch arg {
+  case "-p", "--paste":
+    shouldPaste = true
+  case "-l", "--language":
+    guard let value = args.next() else {
+      eprint("\(arg) needs a language code")
+      printUsage()
+      exit(2)
+    }
+    guard let parsed = parseLanguage(value) else {
+      eprint("Unknown language: \(value)")
+      printUsage()
+      exit(2)
+    }
+    language = parsed
+  case "-h", "--help":
+    printUsage()
+    exit(0)
+  default:
+    eprint("Unknown option: \(arg)")
+    printUsage()
+    exit(2)
+  }
+}
+
+let sttClient = SttClient.fromEnvironment(language: language)
 
 let recorder = AudioRecorder()
 
@@ -83,7 +128,7 @@ sigintSource.setEventHandler {
 }
 sigintSource.resume()
 
-print("Vocee CLI" + (shouldPaste ? " (will paste into active window when done)" : ""))
+print("Vocee CLI, language: \(sttClient.language)" + (shouldPaste ? " (will paste into active window when done)" : ""))
 do {
   try recorder.start()
 } catch {

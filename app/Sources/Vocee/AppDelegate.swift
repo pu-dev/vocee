@@ -37,7 +37,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private var settingsWindow: NSWindow?
 
   private var sttClient: SttClient {
-    SttClient.fromEnvironment(baseUrl: settings.sttBaseUrl, whisperModel: settings.whisperModel)
+    SttClient.fromEnvironment(
+      baseUrl: settings.sttBaseUrl,
+      whisperModel: settings.whisperModel,
+      language: settings.whisperLanguage
+    )
   }
 
   // Global hotkey: Option+Space toggles start/stop recording. Registered via
