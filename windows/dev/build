@@ -1,0 +1,10 @@
+#!/bin/bash
+# Builds a self-contained Vocee.exe. Works on Windows (Git Bash), macOS or Linux.
+#   dev/build             -> dist/win-x64/Vocee.exe
+#   dev/build win-arm64   -> dist/win-arm64/Vocee.exe (Windows on ARM, e.g. Parallels on Apple Silicon)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+RID="${1:-win-x64}"
+dotnet publish Vocee.csproj -c Release -r "$RID" -o "dist/$RID"
+echo "Built $(pwd)/dist/$RID/Vocee.exe"
