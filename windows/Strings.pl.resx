@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AlreadyRunning" xml:space="preserve">
+    <value>Vocee już działa. Szukaj ikony mikrofonu w zasobniku systemowym.</value>
+  </data>
+  <data name="MenuStartRecording" xml:space="preserve">
+    <value>Nagrywaj</value>
+  </data>
+  <data name="MenuStopRecording" xml:space="preserve">
+    <value>Zatrzymaj</value>
+  </data>
+  <data name="ButtonOpenLog" xml:space="preserve">
+    <value>Otwórz dziennik</value>
+  </data>
+  <data name="ButtonQuit" xml:space="preserve">
+    <value>Zamknij Vocee</value>
+  </data>
+  <data name="TrayRecording" xml:space="preserve">
+    <value>Vocee: nagrywanie (naciśnij skrót lub Esc, aby zatrzymać)</value>
+  </data>
+  <data name="TrayTranscribing" xml:space="preserve">
+    <value>Vocee: transkrypcja…</value>
+  </data>
+  <data name="TrayIdle" xml:space="preserve">
+    <value>Vocee: naciśnij {0}, aby dyktować</value>
+  </data>
+  <data name="CopiedClickAndPaste" xml:space="preserve">
+    <value>Skopiowano do schowka. Kliknij tam, gdzie chcesz wstawić tekst, i naciśnij Ctrl+V.</value>
+  </data>
+  <data name="CouldNotStartRecording" xml:space="preserve">
+    <value>Nie udało się rozpocząć nagrywania: {0}</value>
+  </data>
+  <data name="TranscriptionFailed" xml:space="preserve">
+    <value>Transkrypcja nie powiodła się: {0}</value>
+  </data>
+  <data name="InvalidHotkey" xml:space="preserve">
+    <value>Nieprawidłowy skrót „{0}”. Wybierz inny w Ustawieniach.</value>
+  </data>
+  <data name="HotkeyTaken" xml:space="preserve">
+    <value>Skrót {0} jest już używany przez inną aplikację (lub przez przełączanie języka wprowadzania w Windows). Wybierz inny skrót w Ustawieniach.</value>
+  </data>
+  <data name="LabelServer" xml:space="preserve">
+    <value>Serwer Vocee</value>
+  </data>
+  <data name="LabelModel" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="LabelSpeechLanguage" xml:space="preserve">
+    <value>Język mowy</value>
+  </data>
+  <data name="LabelHotkey" xml:space="preserve">
+    <value>Skrót klawiszy</value>
+  </data>
+  <data name="LabelWaveformSize" xml:space="preserve">
+    <value>Rozmiar grafiki fali</value>
+  </data>
+  <data name="PasteOnFinish" xml:space="preserve">
+    <value>Wklejaj tekst do aktywnego okna po transkrypcji</value>
+  </data>
+  <data name="StartWithWindows" xml:space="preserve">
+    <value>Uruchamiaj Vocee po zalogowaniu do Windows</value>
+  </data>
+  <data name="ButtonTest" xml:space="preserve">
+    <value>Testuj</value>
+  </data>
+  <data name="ButtonSave" xml:space="preserve">
+    <value>Zapisz</value>
+  </data>
+  <data name="ButtonCancel" xml:space="preserve">
+    <value>Anuluj</value>
+  </data>
+  <data name="HotkeyPrompt" xml:space="preserve">
+    <value>Naciśnij nowy skrót...</value>
+  </data>
+  <data name="Checking" xml:space="preserve">
+    <value>Sprawdzanie…</value>
+  </data>
+  <data name="ConnectedTo" xml:space="preserve">
+    <value>Połączono z {0}</value>
+  </data>
+  <data name="NotReachable" xml:space="preserve">
+    <value>Brak połączenia: {0}</value>
+  </data>
+  <data name="EnterValidUrl" xml:space="preserve">
+    <value>Wpisz adres URL, np. http://192.168.1.20:9991</value>
+  </data>
+  <data name="CouldNotSave" xml:space="preserve">
+    <value>Nie udało się zapisać: {0}</value>
+  </data>
+  <data name="SttRequestFailed" xml:space="preserve">
+    <value>Zamiana mowy na tekst nie powiodła się ({0}): {1}</value>
+  </data>
+  <data name="SttMissingText" xml:space="preserve">
+    <value>W odpowiedzi serwera brakuje pola 'text'</value>
+  </data>
+  <data name="SttServerBusy" xml:space="preserve">
+    <value>Serwer zamiany mowy na tekst jest zajęty. Spróbuj ponownie za chwilę.</value>
+  </data>
+  <data name="LanguageAuto" xml:space="preserve">
+    <value>Wykryj automatycznie</value>
+  </data>
+  <data name="LanguageEnglish" xml:space="preserve">
+    <value>Angielski</value>
+  </data>
+  <data name="LanguagePolish" xml:space="preserve">
+    <value>Polski</value>
+  </data>
+  <data name="LanguageBulgarian" xml:space="preserve">
+    <value>Bułgarski</value>
+  </data>
+  <data name="LanguageRomanian" xml:space="preserve">
+    <value>Rumuński</value>
+  </data>
+  <data name="LanguageGerman" xml:space="preserve">
+    <value>Niemiecki</value>
+  </data>
+  <data name="LanguageCzech" xml:space="preserve">
+    <value>Czeski</value>
+  </data>
+  <data name="LanguageSlovak" xml:space="preserve">
+    <value>Słowacki</value>
+  </data>
+  <data name="LanguageFrench" xml:space="preserve">
+    <value>Francuski</value>
+  </data>
+  <data name="LanguageSpanish" xml:space="preserve">
+    <value>Hiszpański</value>
+  </data>
+  <data name="ButtonUninstall" xml:space="preserve">
+    <value>Odinstaluj Vocee</value>
+  </data>
+  <data name="ConfirmUninstall" xml:space="preserve">
+    <value>Odinstalować Vocee z tego komputera? Ustawienia zostaną zachowane.</value>
+  </data>
+  <data name="LabelAppLanguage" xml:space="preserve">
+    <value>Język aplikacji</value>
+  </data>
+  <data name="AppLanguageSystem" xml:space="preserve">
+    <value>Język systemu</value>
+  </data>
+  <data name="MenuOpenVocee" xml:space="preserve">
+    <value>Otwórz Vocee</value>
+  </data>
+  <data name="TabGeneral" xml:space="preserve">
+    <value>Applikacja</value>
+  </data>
+  <data name="TabSettings" xml:space="preserve">
+    <value>Ustawienia</value>
+  </data>
+</root>

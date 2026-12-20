@@ -1,6 +1,7 @@
 import AppKit
 import ApplicationServices
 import Carbon.HIToolbox
+import Combine
 import SwiftUI
 import VoceeCore
 
@@ -35,6 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private let settings = Settings.shared
   private var isRecording = false
   private var settingsWindow: NSWindow?
+  private var languageObserver: AnyCancellable?
 
   private var sttClient: SttClient {
     SttClient.fromEnvironment(
@@ -78,6 +80,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     installHotkey()
     checkAccessibilityTrust()
+
+    // The settings view redraws itself on a language change; its window title doesn't.
+    // receive(on:) runs this after Settings.appLanguage's didSet has switched the bundle.
+    languageObserver = settings.$appLanguage.receive(on: RunLoop.main).sink { [weak self] _ in
+      self?.settingsWindow?.title = L("Vocee Settings")
+    }
   }
 
   /// Ad-hoc-signed builds (see build-app.sh) have no stable Team ID, so
@@ -147,12 +155,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     do {
       try recorder.start()
     } catch {
-      showError("Could not start recording: \(error.localizedDescription)")
+      showError(L("Could not start recording: \(error.localizedDescription)"))
       return
     }
     isRecording = true
     statusItem.button?.image = NSImage(
-      systemSymbolName: "waveform", accessibilityDescription: "Recording")
+      systemSymbolName: "waveform", accessibilityDescription: L("Recording"))
     registerEscapeHotkey()
     showHotkeyWindow()
   }
@@ -206,7 +214,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       backing: .buffered,
       defer: false
     )
-    window.title = "Vocee Settings"
+    window.title = L("Vocee Settings")
     window.contentView = NSHostingView(rootView: view)
     window.center()
     window.isReleasedWhenClosed = false
@@ -240,7 +248,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
       } catch {
         debugLog("transcribe FAILED: \(error)")
-        showError("Transcription failed: \(error.localizedDescription)")
+        showError(L("Transcription failed: \(error.localizedDescription)"))
       }
     }
   }

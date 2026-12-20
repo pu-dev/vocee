@@ -1,3 +1,5 @@
+using Velopack;
+
 namespace Vocee;
 
 static class Program
@@ -5,10 +7,16 @@ static class Program
     [STAThread]
     static void Main()
     {
+        // Must run first: when the installer, updater or uninstaller starts Vocee with a
+        // hook argument, this handles it and exits. In a normal launch it returns at once.
+        VelopackApp.Build()
+            .OnBeforeUninstallFastCallback(_ => StartWithWindows.SetEnabled(false))
+            .Run();
+
         using var mutex = new Mutex(initiallyOwned: true, @"Local\Vocee", out bool isFirstInstance);
         if (!isFirstInstance)
         {
-            MessageBox.Show("Vocee is already running. Look for the microphone in the tray.", "Vocee");
+            MessageBox.Show(Strings.AlreadyRunning, "Vocee");
             return;
         }
 

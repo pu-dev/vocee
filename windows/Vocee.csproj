@@ -9,7 +9,10 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <RootNamespace>Vocee</RootNamespace>
     <AssemblyName>Vocee</AssemblyName>
-    <Version>0.1.0</Version>
+    <Version>0.1.2</Version>
+    <!-- English text is in Strings.resx itself; Polish goes into a pl satellite assembly. -->
+    <NeutralLanguage>en</NeutralLanguage>
+    <ApplicationIcon>Vocee.ico</ApplicationIcon>
     <!-- Lets `dotnet publish -r win-x64` run on macOS/Linux too (see dev/build). -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
@@ -24,6 +27,7 @@
 
   <ItemGroup>
     <PackageReference Include="NAudio.WinMM" Version="2.2.1" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 
 </Project>

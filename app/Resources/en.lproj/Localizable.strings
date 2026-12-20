@@ -1,0 +1,28 @@
+/* Vocee UI text. Keys are the English text used in the Swift code. */
+
+"Settings" = "Settings";
+"Vocee Settings" = "Vocee Settings";
+"Waveform bar size" = "Waveform bar size";
+"Paste into active app when done" = "Paste into active app when done";
+"MLX whisper server" = "MLX whisper server";
+"Vocee model" = "Vocee model";
+"Speech language" = "Speech language";
+"Done" = "Done";
+"Recording" = "Recording";
+"Could not start recording: %@" = "Could not start recording: %@";
+"Transcription failed: %@" = "Transcription failed: %@";
+"Speech-to-text request failed (%lld): %@" = "Speech-to-text request failed (%lld): %@";
+"The speech-to-text server is busy. Try again in a moment." = "The speech-to-text server is busy. Try again in a moment.";
+"Speech-to-text response missing 'text' field" = "Speech-to-text response missing 'text' field";
+"Auto-detect" = "Auto-detect";
+"English" = "English";
+"Polish" = "Polish";
+"Bulgarian" = "Bulgarian";
+"Romanian" = "Romanian";
+"German" = "German";
+"Czech" = "Czech";
+"Slovak" = "Slovak";
+"French" = "French";
+"Spanish" = "Spanish";
+"App language" = "App language";
+"System default" = "System default";

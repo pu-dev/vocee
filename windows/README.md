@@ -2,7 +2,9 @@
 
 Tray app. Press **Ctrl+Space** anywhere to start recording, then press Ctrl+Space or Esc to stop. The audio goes to the whisper server running on the Mac (`mlx-whisper`). The text is copied to the clipboard and pasted into the active window.
 
-Left-click the tray microphone to start or stop recording. Right-click it for Settings, Open log and Quit.
+Left-click the tray microphone to start or stop recording. Right-click it for **Start recording** and **Open Vocee**. The Vocee window has two tabs: **General** (Open log, Quit, and Uninstall on installed copies) and **Settings**.
+
+The app is in English and Polish. It follows the Windows display language, or you can pick a language under **App language** on the General tab of the Vocee window, which takes effect right away.
 
 ## Build
 
@@ -17,6 +19,22 @@ The build also works on the Mac, which can cross-compile it: `brew install --cas
 
 To run from source on Windows: `dotnet run`.
 
+## Installer
+
+The installer is built with [Velopack](https://velopack.io), which `dotnet tool restore` installs from [dotnet-tools.json](dotnet-tools.json). Like `dev/build`, it also runs on the Mac.
+
+```bash
+dev/package              # dist/releases/win-x64/Vocee-win-x64-Setup.exe
+dev/package win-arm64    # dist/releases/win-arm64/Vocee-win-arm64-Setup.exe
+```
+
+- Setup installs for the current user only, with no admin prompt. It goes to `%LOCALAPPDATA%\Vocee`, adds Vocee to the Start menu and to Settings → Apps, then starts it.
+- To uninstall, use **Uninstall Vocee…** on the General tab of the Vocee window, or Settings → Apps. Either way, it removes the app and turns off "Start with Windows". Settings in `%APPDATA%\Vocee` are kept.
+- Each run also writes `Vocee-<rid>-Portable.zip`, a version that runs without installing.
+- The version comes from `<Version>` in [Vocee.csproj](Vocee.csproj). Bump it for each release. Keep the old files in `dist/releases/<rid>`, so vpk can build a small delta update from the previous release.
+- Nothing is code-signed yet, so Windows SmartScreen warns when Setup runs.
+- To change the app icon, edit [dev/make-icon.swift](dev/make-icon.swift) and run `swift dev/make-icon.swift Vocee.ico` on a Mac.
+
 ## Reaching the whisper server on the Mac
 
 `mlx-whisper/dev/run-local` starts uvicorn on `127.0.0.1`, so only the Mac itself can reach it. Pick one of:
@@ -29,7 +47,7 @@ The server has no authentication, so only expose it on a network you trust. Use 
 ## Files
 
 - Settings: `%APPDATA%\Vocee\settings.json`
-- Log: `%LOCALAPPDATA%\Vocee\vocee-debug.log`
+- Log: `%LOCALAPPDATA%\Vocee\vocee-debug.log` (removed on uninstall)
 - Start at sign-in: `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Vocee` (a checkbox in Settings)
 
 The `STT_BASE_URL`, `STT_MODEL` and `STT_API_KEY` environment variables override the settings, the same as on the Mac.

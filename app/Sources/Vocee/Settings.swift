@@ -11,6 +11,7 @@ final class Settings: ObservableObject {
     static let sttBaseUrl = "sttBaseUrl"
     static let whisperModel = "whisperModel"
     static let whisperLanguage = "whisperLanguage"
+    static let appLanguage = "appLanguage"
   }
 
   /// Multiplier applied to each waveform bar's height. 1.0 is the default look.
@@ -38,6 +39,14 @@ final class Settings: ObservableObject {
     didSet { UserDefaults.standard.set(whisperLanguage.rawValue, forKey: Keys.whisperLanguage) }
   }
 
+  /// Language of the app's own text. Takes effect at once.
+  @Published var appLanguage: AppLanguage {
+    didSet {
+      UserDefaults.standard.set(appLanguage.rawValue, forKey: Keys.appLanguage)
+      localizationBundle = appLanguage.bundle
+    }
+  }
+
   private init() {
     let defaults = UserDefaults.standard
     let storedScale = defaults.object(forKey: Keys.barScale) as? Double
@@ -48,6 +57,9 @@ final class Settings: ObservableObject {
     let storedModel = defaults.string(forKey: Keys.whisperModel).flatMap(WhisperModel.init(rawValue:))
     self.whisperModel = storedModel ?? .turbo
     let storedLanguage = defaults.string(forKey: Keys.whisperLanguage).flatMap(WhisperLanguage.init(rawValue:))
-    self.whisperLanguage = storedLanguage ?? .english
+    self.whisperLanguage = storedLanguage ?? .auto
+    let storedAppLanguage = defaults.string(forKey: Keys.appLanguage).flatMap(AppLanguage.init(rawValue:))
+    self.appLanguage = storedAppLanguage ?? .system
+    localizationBundle = appLanguage.bundle
   }
 }

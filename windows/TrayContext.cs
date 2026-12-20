@@ -19,27 +19,27 @@ sealed class TrayContext : ApplicationContext
     readonly WaveformForm overlay;
     readonly NotifyIcon tray;
     readonly ToolStripMenuItem recordItem;
+    readonly ToolStripMenuItem openItem;
     readonly Icon idleIcon = TrayIcons.Microphone(recording: false);
     readonly Icon recordingIcon = TrayIcons.Microphone(recording: true);
 
     bool isRecording;
     bool isStopping;
     int pendingTranscriptions;
-    SettingsForm? settingsForm;
+    MainForm? mainForm;
 
     public TrayContext()
     {
+        Strings.Apply(settings.AppLanguage);
         overlay = new WaveformForm(settings);
         recorder.Level += overlay.Push;
 
-        recordItem = new ToolStripMenuItem("Start recording", null, (_, _) => Toggle());
+        recordItem = new ToolStripMenuItem("", null, (_, _) => Toggle());
+        openItem = new ToolStripMenuItem("", null, (_, _) => OpenMainWindow());
         var menu = new ContextMenuStrip();
-        menu.Items.Add(recordItem);
-        menu.Items.Add("Settings…", null, (_, _) => OpenSettings());
-        menu.Items.Add("Open log", null, (_, _) => OpenLog());
-        menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Quit Vocee", null, (_, _) => Quit());
-        menu.Opening += (_, _) => recordItem.Text = isRecording ? "Stop recording" : "Start recording";
+        menu.Items.AddRange([recordItem, openItem]);
+        // Set the texts on every open, so a language change in Settings shows up here too.
+        menu.Opening += (_, _) => UpdateMenuTexts();
 
         tray = new NotifyIcon { Icon = idleIcon, ContextMenuStrip = menu, Visible = true };
         tray.MouseClick += (_, e) =>
@@ -80,7 +80,7 @@ sealed class TrayContext : ApplicationContext
         catch (Exception ex)
         {
             Log.Write($"could not start recording: {ex}");
-            ShowError($"Could not start recording: {ex.Message}");
+            ShowError(Strings.CouldNotStartRecording(ex.Message));
             return;
         }
 
@@ -117,12 +117,12 @@ sealed class TrayContext : ApplicationContext
             var result = await Paster.CopyAndPasteAsync(text, settings.PasteOnFinish);
             Log.Write($"paste result: {result}");
             if (result == PasteResult.TaskbarFocused)
-                tray.ShowBalloonTip(3000, "Vocee", "Copied to clipboard. Click where you want it and press Ctrl+V.", ToolTipIcon.Info);
+                tray.ShowBalloonTip(3000, "Vocee", Strings.CopiedClickAndPaste, ToolTipIcon.Info);
         }
         catch (Exception ex)
         {
             Log.Write($"transcribe FAILED: {ex}");
-            ShowError($"Transcription failed: {ex.Message}");
+            ShowError(Strings.TranscriptionFailed(ex.Message));
         }
         finally
         {
@@ -135,7 +135,7 @@ sealed class TrayContext : ApplicationContext
     {
         if (!Hotkey.TryParse(settings.Hotkey, out var hotkey))
         {
-            ShowError($"Invalid hotkey \"{settings.Hotkey}\". Pick one in Settings.");
+            ShowError(Strings.InvalidHotkey(settings.Hotkey));
             return false;
         }
         if (hotkeys.Register(HotkeyIdToggle, hotkey))
@@ -144,37 +144,45 @@ sealed class TrayContext : ApplicationContext
             return true;
         }
         Log.Write($"failed to register hotkey {hotkey}");
-        ShowError($"{hotkey} is already used by another app (or by a Windows input language switch). Pick a different hotkey in Settings.");
+        ShowError(Strings.HotkeyTaken(hotkey.ToString()));
         return false;
+    }
+
+    void UpdateMenuTexts()
+    {
+        recordItem.Text = isRecording ? Strings.MenuStopRecording : Strings.MenuStartRecording;
+        openItem.Text = Strings.MenuOpenVocee;
     }
 
     void UpdateTrayState()
     {
         tray.Icon = isRecording ? recordingIcon : idleIcon;
-        tray.Text = isRecording ? "Vocee: recording (press the hotkey or Esc to stop)"
-            : pendingTranscriptions > 0 ? "Vocee: transcribing…"
-            : $"Vocee: press {settings.Hotkey} to dictate";
+        tray.Text = isRecording ? Strings.TrayRecording
+            : pendingTranscriptions > 0 ? Strings.TrayTranscribing
+            : Strings.TrayIdle(settings.Hotkey);
     }
 
-    void OpenSettings()
+    void OpenMainWindow()
     {
-        if (settingsForm is { IsDisposed: false })
+        if (mainForm is { IsDisposed: false })
         {
-            settingsForm.Activate();
+            mainForm.Activate();
             return;
         }
 
         // Release the hotkey so it can be captured by the settings field.
         hotkeys.Unregister(HotkeyIdToggle);
-        settingsForm = new SettingsForm(settings);
-        settingsForm.FormClosed += (_, _) =>
+        // Only an installed copy can uninstall itself; a portable or dev copy has no Update.exe.
+        Action? uninstall = Installer.UpdateExePath is not null ? Uninstall : null;
+        mainForm = new MainForm(settings, OpenLog, Quit, uninstall);
+        mainForm.FormClosed += (_, _) =>
         {
-            settingsForm = null;
+            mainForm = null;
             RegisterToggleHotkey();
             UpdateTrayState();
         };
-        settingsForm.Show();
-        settingsForm.Activate();
+        mainForm.Show();
+        mainForm.Activate();
     }
 
     static void OpenLog()
@@ -189,9 +197,21 @@ sealed class TrayContext : ApplicationContext
         tray.ShowBalloonTip(5000, "Vocee", message, ToolTipIcon.Warning);
     }
 
+    void Uninstall()
+    {
+        var answer = MessageBox.Show(Strings.ConfirmUninstall, "Vocee", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+        if (answer != DialogResult.Yes) return;
+        Log.Write("uninstall requested");
+        // The same command Settings → Apps runs. Update.exe stops anything still running from the
+        // install folder (this process too, if Quit is slow), removes the app and reports when done.
+        Process.Start(new ProcessStartInfo(Installer.UpdateExePath!, "--uninstall") { UseShellExecute = false });
+        Quit();
+    }
+
     void Quit()
     {
         Log.Write("quit");
+        mainForm?.Close();
         recorder.Abort();
         hotkeys.Dispose();
         tray.Visible = false;

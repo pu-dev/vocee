@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 
@@ -24,7 +25,7 @@ static class WhisperModelExtensions
 
 /// <summary>
 /// Language of the speech, sent to the whisper server. Auto lets whisper
-/// detect it. The server assumes English when none is sent.
+/// detect it. The server auto-detects when none is sent.
 /// </summary>
 enum WhisperLanguage
 {
@@ -64,7 +65,13 @@ sealed class SttException(string message) : Exception(message);
 /// <summary>Client for the whisper server's POST /api/stt (mlx-whisper/src/server.py).</summary>
 sealed class SttClient(string baseUrl, string model, string? apiKey, string language)
 {
-    static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(5) };
+    static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(60) };
+
+    /// <summary>How often a request the server turned away as busy (503) is sent again.</summary>
+    const int BusyRetries = 3;
+
+    /// <summary>Longest wait between busy retries, whatever Retry-After asks for.</summary>
+    static readonly TimeSpan MaxBusyWait = TimeSpan.FromSeconds(10);
 
     public string BaseUrl { get; } = baseUrl.TrimEnd('/');
 
@@ -80,6 +87,34 @@ sealed class SttClient(string baseUrl, string model, string? apiKey, string lang
 
     public async Task<string> TranscribeAsync(byte[] wav, CancellationToken ct = default)
     {
+        for (var attempt = 0; ; attempt++)
+        {
+            using var response = await SendAsync(wav, ct);
+            var body = await response.Content.ReadAsStringAsync(ct);
+
+            // 503 means the server's queue is full: wait as Retry-After says and resend.
+            if (response.StatusCode == HttpStatusCode.ServiceUnavailable)
+            {
+                if (attempt >= BusyRetries)
+                    throw new SttException(Strings.SttServerBusy);
+                var wait = response.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(5);
+                await Task.Delay(wait < MaxBusyWait ? wait : MaxBusyWait, ct);
+                continue;
+            }
+
+            if (!response.IsSuccessStatusCode)
+                throw new SttException(Strings.SttRequestFailed((int)response.StatusCode, body));
+
+            using var json = JsonDocument.Parse(body);
+            if (json.RootElement.TryGetProperty("text", out var text) && text.ValueKind == JsonValueKind.String)
+                return text.GetString()!;
+            throw new SttException(Strings.SttMissingText);
+        }
+    }
+
+    /// <summary>Sends one POST /api/stt. A request can only be sent once, so each retry builds a new one.</summary>
+    async Task<HttpResponseMessage> SendAsync(byte[] wav, CancellationToken ct)
+    {
         using var form = new MultipartFormDataContent();
         var file = new ByteArrayContent(wav);
         file.Headers.ContentType = new MediaTypeHeaderValue("audio/wav");
@@ -90,16 +125,8 @@ sealed class SttClient(string baseUrl, string model, string? apiKey, string lang
         using var request = new HttpRequestMessage(HttpMethod.Post, $"{BaseUrl}/api/stt") { Content = form };
         if (!string.IsNullOrEmpty(apiKey))
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
-
-        using var response = await Http.SendAsync(request, ct);
-        var body = await response.Content.ReadAsStringAsync(ct);
-        if (!response.IsSuccessStatusCode)
-            throw new SttException($"Speech-to-text request failed ({(int)response.StatusCode}): {body}");
-
-        using var json = JsonDocument.Parse(body);
-        if (json.RootElement.TryGetProperty("text", out var text) && text.ValueKind == JsonValueKind.String)
-            return text.GetString()!;
-        throw new SttException("Speech-to-text response missing 'text' field");
+        // The response body is already read in, so it outlives the request.
+        return await Http.SendAsync(request, ct);
     }
 
     /// <summary>Calls GET /ping; throws if the server can't be reached.</summary>

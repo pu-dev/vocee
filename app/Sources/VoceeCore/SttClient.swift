@@ -28,8 +28,8 @@ public enum WhisperModel: String, CaseIterable, Sendable {
 }
 
 /// Language of the speech, sent to the whisper server as an ISO-639-1 code,
-/// or "auto" to let whisper detect it. The server assumes English when none
-/// is sent.
+/// or "auto" to let whisper detect it. The server auto-detects when none is
+/// sent.
 public enum WhisperLanguage: String, CaseIterable, Sendable {
   case auto = "auto"
   case english = "en"
@@ -60,28 +60,42 @@ public enum WhisperLanguage: String, CaseIterable, Sendable {
   }
 }
 
+/// Bundle the error messages below are translated from. The app points it at the
+/// .lproj of the language chosen in its Settings; the CLI leaves it at `.main`,
+/// which has no translations, so its messages stay in English.
+public var localizationBundle = Bundle.main
+
 public enum SttError: Error, LocalizedError {
   case badResponse(Int, String)
   case missingText
+  /// The server's queue stayed full (HTTP 503) through every retry.
+  case serverBusy
 
   public var errorDescription: String? {
     switch self {
     case .badResponse(let status, let body):
-      return "Speech-to-text request failed (\(status)): \(body)"
+      return String(localized: "Speech-to-text request failed (\(status)): \(body)", bundle: localizationBundle)
     case .missingText:
-      return "Speech-to-text response missing 'text' field"
+      return String(localized: "Speech-to-text response missing 'text' field", bundle: localizationBundle)
+    case .serverBusy:
+      return String(localized: "The speech-to-text server is busy. Try again in a moment.", bundle: localizationBundle)
     }
   }
 }
 
 public struct SttClient {
+  /// How often a request the server turned away as busy (503) is sent again.
+  static let busyRetries = 3
+  /// Longest wait between busy retries, whatever Retry-After asks for.
+  static let maxBusyWaitSeconds = 10.0
+
   public var baseUrl: String
   public var model: String
   public var apiKey: String?
   /// ISO-639-1 code of the spoken language, e.g. "en" or "pl", or "auto".
   public var language: String
 
-  public init(baseUrl: String, model: String, apiKey: String?, language: String = WhisperLanguage.english.code) {
+  public init(baseUrl: String, model: String, apiKey: String?, language: String = WhisperLanguage.auto.code) {
     self.baseUrl = baseUrl
     self.model = model
     self.apiKey = apiKey
@@ -94,7 +108,7 @@ public struct SttClient {
   public static func fromEnvironment(
     baseUrl: String = defaultSttBaseUrl,
     whisperModel: WhisperModel = .large,
-    language: WhisperLanguage = .english
+    language: WhisperLanguage = .auto
   ) -> SttClient {
     let env = ProcessInfo.processInfo.environment
     return SttClient(
@@ -138,9 +152,16 @@ public struct SttClient {
     }
     request.httpBody = body
 
-    let (data, response) = try await URLSession.shared.data(for: request)
-    guard let http = response as? HTTPURLResponse else {
-      throw SttError.badResponse(-1, "no HTTP response")
+    var attempt = 0
+    var (data, http) = try await send(request)
+    // 503 means the server's queue is full: wait as Retry-After says and resend.
+    while http.statusCode == 503 {
+      guard attempt < Self.busyRetries else { throw SttError.serverBusy }
+      attempt += 1
+      let wait = min(
+        Double(http.value(forHTTPHeaderField: "Retry-After") ?? "") ?? 5, Self.maxBusyWaitSeconds)
+      try await Task.sleep(nanoseconds: UInt64(max(wait, 0) * 1_000_000_000))
+      (data, http) = try await send(request)
     }
     guard (200..<300).contains(http.statusCode) else {
       throw SttError.badResponse(http.statusCode, String(data: data, encoding: .utf8) ?? "")
@@ -150,5 +171,13 @@ public struct SttClient {
     let decoded = try JSONDecoder().decode(TranscriptionResponse.self, from: data)
     guard let text = decoded.text else { throw SttError.missingText }
     return text
+  }
+
+  private func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+    let (data, response) = try await URLSession.shared.data(for: request)
+    guard let http = response as? HTTPURLResponse else {
+      throw SttError.badResponse(-1, "no HTTP response")
+    }
+    return (data, http)
   }
 }

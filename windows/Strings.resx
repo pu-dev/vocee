@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AlreadyRunning" xml:space="preserve">
+    <value>Vocee is already running. Look for the microphone in the tray.</value>
+  </data>
+  <data name="MenuStartRecording" xml:space="preserve">
+    <value>Start recording</value>
+  </data>
+  <data name="MenuStopRecording" xml:space="preserve">
+    <value>Stop recording</value>
+  </data>
+  <data name="ButtonOpenLog" xml:space="preserve">
+    <value>Open log</value>
+  </data>
+  <data name="ButtonQuit" xml:space="preserve">
+    <value>Quit Vocee</value>
+  </data>
+  <data name="TrayRecording" xml:space="preserve">
+    <value>Vocee: recording (press the hotkey or Esc to stop)</value>
+  </data>
+  <data name="TrayTranscribing" xml:space="preserve">
+    <value>Vocee: transcribing…</value>
+  </data>
+  <data name="TrayIdle" xml:space="preserve">
+    <value>Vocee: press {0} to dictate</value>
+  </data>
+  <data name="CopiedClickAndPaste" xml:space="preserve">
+    <value>Copied to clipboard. Click where you want it and press Ctrl+V.</value>
+  </data>
+  <data name="CouldNotStartRecording" xml:space="preserve">
+    <value>Could not start recording: {0}</value>
+  </data>
+  <data name="TranscriptionFailed" xml:space="preserve">
+    <value>Transcription failed: {0}</value>
+  </data>
+  <data name="InvalidHotkey" xml:space="preserve">
+    <value>Invalid hotkey "{0}". Pick one in Settings.</value>
+  </data>
+  <data name="HotkeyTaken" xml:space="preserve">
+    <value>{0} is already used by another app (or by a Windows input language switch). Pick a different hotkey in Settings.</value>
+  </data>
+  <data name="LabelServer" xml:space="preserve">
+    <value>Vocee server</value>
+  </data>
+  <data name="LabelModel" xml:space="preserve">
+    <value>Server model</value>
+  </data>
+  <data name="LabelSpeechLanguage" xml:space="preserve">
+    <value>Speech language</value>
+  </data>
+  <data name="LabelHotkey" xml:space="preserve">
+    <value>Hotkey</value>
+  </data>
+  <data name="LabelWaveformSize" xml:space="preserve">
+    <value>Waveform size</value>
+  </data>
+  <data name="PasteOnFinish" xml:space="preserve">
+    <value>Paste into the active window after transcribing</value>
+  </data>
+  <data name="StartWithWindows" xml:space="preserve">
+    <value>Start Vocee when I sign in to Windows</value>
+  </data>
+  <data name="ButtonTest" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="ButtonSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="ButtonCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="HotkeyPrompt" xml:space="preserve">
+    <value>Press new hotkey…</value>
+  </data>
+  <data name="Checking" xml:space="preserve">
+    <value>Checking...</value>
+  </data>
+  <data name="ConnectedTo" xml:space="preserve">
+    <value>Connected to {0}</value>
+  </data>
+  <data name="NotReachable" xml:space="preserve">
+    <value>Not reachable: {0}</value>
+  </data>
+  <data name="EnterValidUrl" xml:space="preserve">
+    <value>Enter a URL like http://192.168.1.20:9991</value>
+  </data>
+  <data name="CouldNotSave" xml:space="preserve">
+    <value>Could not save: {0}</value>
+  </data>
+  <data name="SttRequestFailed" xml:space="preserve">
+    <value>Speech-to-text request failed ({0}): {1}</value>
+  </data>
+  <data name="SttMissingText" xml:space="preserve">
+    <value>Speech-to-text response missing 'text' field</value>
+  </data>
+  <data name="SttServerBusy" xml:space="preserve">
+    <value>The speech-to-text server is busy. Try again in a moment.</value>
+  </data>
+  <data name="LanguageAuto" xml:space="preserve">
+    <value>Auto-detect</value>
+  </data>
+  <data name="LanguageEnglish" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="LanguagePolish" xml:space="preserve">
+    <value>Polish</value>
+  </data>
+  <data name="LanguageBulgarian" xml:space="preserve">
+    <value>Bulgarian</value>
+  </data>
+  <data name="LanguageRomanian" xml:space="preserve">
+    <value>Romanian</value>
+  </data>
+  <data name="LanguageGerman" xml:space="preserve">
+    <value>German</value>
+  </data>
+  <data name="LanguageCzech" xml:space="preserve">
+    <value>Czech</value>
+  </data>
+  <data name="LanguageSlovak" xml:space="preserve">
+    <value>Slovak</value>
+  </data>
+  <data name="LanguageFrench" xml:space="preserve">
+    <value>French</value>
+  </data>
+  <data name="LanguageSpanish" xml:space="preserve">
+    <value>Spanish</value>
+  </data>
+  <data name="ButtonUninstall" xml:space="preserve">
+    <value>Uninstall Vocee</value>
+  </data>
+  <data name="ConfirmUninstall" xml:space="preserve">
+    <value>Uninstall Vocee from this computer? Your settings are kept.</value>
+  </data>
+  <data name="LabelAppLanguage" xml:space="preserve">
+    <value>App language</value>
+  </data>
+  <data name="AppLanguageSystem" xml:space="preserve">
+    <value>System default</value>
+  </data>
+  <data name="MenuOpenVocee" xml:space="preserve">
+    <value>Open Vocee</value>
+  </data>
+  <data name="TabGeneral" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="TabSettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+</root>

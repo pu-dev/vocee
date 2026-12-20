@@ -1,0 +1,28 @@
+/* Vocee UI text. Keys are the English text used in the Swift code. */
+
+"Settings" = "Ustawienia";
+"Vocee Settings" = "Ustawienia Vocee";
+"Waveform bar size" = "Rozmiar słupków fali";
+"Paste into active app when done" = "Wklejaj tekst do aktywnej aplikacji po zakończeniu";
+"MLX whisper server" = "Serwer MLX whisper";
+"Vocee model" = "Model Vocee";
+"Speech language" = "Język mowy";
+"Done" = "Gotowe";
+"Recording" = "Nagrywanie";
+"Could not start recording: %@" = "Nie udało się rozpocząć nagrywania: %@";
+"Transcription failed: %@" = "Transkrypcja nie powiodła się: %@";
+"Speech-to-text request failed (%lld): %@" = "Zamiana mowy na tekst nie powiodła się (%lld): %@";
+"The speech-to-text server is busy. Try again in a moment." = "Serwer zamiany mowy na tekst jest zajęty. Spróbuj ponownie za chwilę.";
+"Speech-to-text response missing 'text' field" = "W odpowiedzi serwera brakuje pola 'text'";
+"Auto-detect" = "Wykryj automatycznie";
+"English" = "Angielski";
+"Polish" = "Polski";
+"Bulgarian" = "Bułgarski";
+"Romanian" = "Rumuński";
+"German" = "Niemiecki";
+"Czech" = "Czeski";
+"Slovak" = "Słowacki";
+"French" = "Francuski";
+"Spanish" = "Hiszpański";
+"App language" = "Język aplikacji";
+"System default" = "Język systemu";

@@ -16,6 +16,10 @@ mkdir -p "$BUNDLE/Contents/MacOS"
 cp "$BIN_PATH" "$BUNDLE/Contents/MacOS/$APP_NAME"
 cp Info.plist "$BUNDLE/Contents/Info.plist"
 
+# UI text: en.lproj and pl.lproj (Localizable.strings, InfoPlist.strings).
+mkdir -p "$BUNDLE/Contents/Resources"
+cp -R Resources/*.lproj "$BUNDLE/Contents/Resources/"
+
 # Ad-hoc sign so the mic-permission (TCC) prompt has a stable identity to attach to.
 codesign --force --deep --sign - "$BUNDLE"
 

@@ -7,32 +7,32 @@ struct SettingsView: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
-      Text("Settings")
+      Text(L("Settings"))
         .font(.headline)
 
       VStack(alignment: .leading, spacing: 4) {
-        Text("Waveform bar size")
+        Text(L("Waveform bar size"))
         HStack {
           Slider(value: $settings.barScale, in: 0.5...2.0, step: 0.1)
-          Text(String(format: "%.1f×", settings.barScale))
+          Text(verbatim: settings.barScale.formatted(.number.precision(.fractionLength(1))) + "×")
             .monospacedDigit()
             .frame(width: 40, alignment: .trailing)
         }
       }
 
-      Toggle("Paste into active app when done", isOn: $settings.pasteOnFinish)
+      Toggle(L("Paste into active app when done"), isOn: $settings.pasteOnFinish)
 
       VStack(alignment: .leading, spacing: 4) {
-        Text("MLX whisper server")
+        Text(L("MLX whisper server"))
         TextField("http://127.0.0.1:9991", text: $settings.sttBaseUrl)
           .textFieldStyle(.roundedBorder)
       }
 
       VStack(alignment: .leading, spacing: 4) {
-        Text("Vocee model")
+        Text(L("Vocee model"))
         Picker("", selection: $settings.whisperModel) {
           ForEach(WhisperModel.allCases, id: \.self) { model in
-            Text(model.displayName).tag(model)
+            Text(verbatim: model.displayName).tag(model)
           }
         }
         .labelsHidden()
@@ -40,10 +40,21 @@ struct SettingsView: View {
       }
 
       VStack(alignment: .leading, spacing: 4) {
-        Text("Language")
+        Text(L("Speech language"))
         Picker("", selection: $settings.whisperLanguage) {
           ForEach(WhisperLanguage.allCases, id: \.self) { language in
-            Text(language.displayName).tag(language)
+            Text(verbatim: language.localizedName).tag(language)
+          }
+        }
+        .labelsHidden()
+        .pickerStyle(.menu)
+      }
+
+      VStack(alignment: .leading, spacing: 4) {
+        Text(L("App language"))
+        Picker("", selection: $settings.appLanguage) {
+          ForEach(AppLanguage.allCases, id: \.self) { language in
+            Text(verbatim: language.displayName).tag(language)
           }
         }
         .labelsHidden()
@@ -52,7 +63,7 @@ struct SettingsView: View {
 
       HStack {
         Spacer()
-        Button("Done") {
+        Button(L("Done")) {
           NSApp.keyWindow?.close()
         }
         .keyboardShortcut(.defaultAction)

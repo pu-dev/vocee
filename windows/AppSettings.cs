@@ -15,7 +15,7 @@ sealed class AppSettings
     public WhisperModel WhisperModel { get; set; } = WhisperModel.Turbo;
 
     /// <summary>Language of the speech, passed to whisper.</summary>
-    public WhisperLanguage WhisperLanguage { get; set; } = WhisperLanguage.English;
+    public WhisperLanguage WhisperLanguage { get; set; } = WhisperLanguage.Auto;
 
     /// <summary>After transcribing, send Ctrl+V to the active window.</summary>
     public bool PasteOnFinish { get; set; } = true;
@@ -24,6 +24,9 @@ sealed class AppSettings
     public double BarScale { get; set; } = 1.0;
 
     public string Hotkey { get; set; } = "Ctrl+Space";
+
+    /// <summary>Language of the app's own text. System follows the Windows display language.</summary>
+    public AppLanguage AppLanguage { get; set; } = AppLanguage.System;
 
     static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -115,5 +118,23 @@ static class Log
         {
             // Logging must never take the app down.
         }
+    }
+}
+
+/// <summary>Where Velopack's Setup put the app, if it did.</summary>
+static class Installer
+{
+    /// <summary>
+    /// Setup installs to %LOCALAPPDATA%\Vocee\current\Vocee.exe with Update.exe one folder up.
+    /// Null for a portable or dev copy.
+    /// </summary>
+    public static string? UpdateExePath { get; } = Find();
+
+    static string? Find()
+    {
+        var appDir = new DirectoryInfo(Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory));
+        if (!appDir.Name.Equals("current", StringComparison.OrdinalIgnoreCase) || appDir.Parent is null) return null;
+        var updateExe = Path.Combine(appDir.Parent.FullName, "Update.exe");
+        return File.Exists(updateExe) ? updateExe : null;
     }
 }

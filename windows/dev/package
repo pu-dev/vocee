@@ -1,0 +1,35 @@
+#!/bin/bash
+# Builds the Windows installer with Velopack. Works on Windows (Git Bash), macOS or Linux.
+#   dev/package             -> dist/releases/win-x64/Vocee-win-x64-Setup.exe
+#   dev/package win-arm64   -> dist/releases/win-arm64/Vocee-win-arm64-Setup.exe
+# The version comes from <Version> in Vocee.csproj. Bump it for every release you ship.
+# Keep dist/releases/<rid> between releases: vpk reads the previous release there to
+# build a small delta update.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+RID="${1:-win-x64}"
+VERSION="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Vocee.csproj)"
+PUBLISH_DIR="dist/publish/$RID"
+RELEASES_DIR="dist/releases/$RID"
+
+# A plain self-contained folder, not single-file: it starts faster, and updates only
+# ship the files that changed.
+rm -rf "$PUBLISH_DIR"
+dotnet publish Vocee.csproj -c Release -r "$RID" -p:PublishSingleFile=false -o "$PUBLISH_DIR"
+
+dotnet tool restore
+# [win] lets vpk build the Windows installer from macOS or Linux too.
+dotnet vpk "[win]" pack \
+  --packId Vocee \
+  --packTitle Vocee \
+  --packVersion "$VERSION" \
+  --packDir "$PUBLISH_DIR" \
+  --mainExe Vocee.exe \
+  --runtime "$RID" \
+  --channel "$RID" \
+  --icon Vocee.ico \
+  --shortcuts StartMenuRoot \
+  --outputDir "$RELEASES_DIR"
+
+echo "Built $(pwd)/$RELEASES_DIR/Vocee-$RID-Setup.exe ($VERSION)"

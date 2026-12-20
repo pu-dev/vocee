@@ -34,7 +34,7 @@ func printUsage() {
     Usage: vocee-cli [-p|--paste] [-l|--language <code>]
 
       -p, --paste            paste the text into the active window when done
-      -l, --language <code>  language of the speech (default: en)
+      -l, --language <code>  language of the speech (default: auto)
                              \(languages)
     """)
 }
@@ -46,7 +46,7 @@ func parseLanguage(_ value: String) -> WhisperLanguage? {
 }
 
 var shouldPaste = false
-var language = WhisperLanguage.english
+var language = WhisperLanguage.auto
 
 var args = CommandLine.arguments.dropFirst().makeIterator()
 while let arg = args.next() {
